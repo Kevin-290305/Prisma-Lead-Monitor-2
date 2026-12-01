@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 5: tested the removal of 'Eventos recebidos', the Guia de Ensino (2 tabs), the editable Configurações (/api/ajustes), the faturamento exact date and range filter, and the new StatusBar, plus regression checks. New test file test_ajustes_guia.py: 35/35 passed when run with -n 0. Existing suites: 66 passed and 1 skipped when run with xdist, plus 1 flaky failure (passes when run alone). UI: everything requested works. The sidebar has no Eventos, /eventos goes to /, and the sidebar shows 'Guia de Ensino do Sistema'. The guia tabs switch and show different content. The countdown ticks every second and has a progress bar. Clicking any of the 3 status cards opens /configuracoes. Configurações: the validation toast shows ('o início do expediente deve ser antes do término'). Adding and removing gestor numbers works with both the + button and Enter. The 15 min frequency saves with a success toast and the change is persisted. Faturamento calendar: Aplicar is disabled with no date selected. Picking a single day sends inicio=fim. A range sends the right query and the button shows the dates. Clicking a preset returns to dias=7. Regression OK: login, forced scan dialog (title contains 'Prisma'), histórico. Settings survive a backend restart. All ajustes were restored to the original values and 0 leads remain.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/ajustes", "issue": "nomeEmpresa='   ' (spaces only) is accepted (200) and stored, so report titles would have no company name. min_length=1 does not strip spaces. Add a strip validator."},
+      {"endpoint": "PUT /api/ajustes", "issue": "primeiraEtapaNomes=[] with usarIndiceZero=false is accepted. Then no lead counts as being in the first stage (unless the Assistente has extra stage names), so critical and new leads are always 0 without any warning. Require at least one name or usarIndiceZero=true, or show a warning."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Configurações - Horário comercial", "issues": ["Uses the browser's native <input type=time>. With an en-US browser locale it shows '08:00 AM / 07:00 PM' in a pt-BR app. Consider a 24h select or a custom shadcn time field."]},
+      {"screen": "Configurações - Primeira etapa", "issues": ["The 'Novo Lead' chip list floats in the middle of the card. The Lista inside Linha (shrink-0, sm:w-80) is not aligned with the other rows."]},
+      {"screen": "Dashboard - Faturamento calendar", "issues": ["With numberOfMonths=2 the calendar shows the current month and the next one, which is completely disabled. Show the previous and current month instead (e.g. defaultMonth = one month ago)."]},
+      {"screen": "Dashboard - Faturamento", "issues": ["In the UI you can pick a range longer than 366 days. The backend returns 422, but there is no visible error state (the chart just keeps the old data). Limit the selection or show the error."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_ajustes_guia.py", "/app/test_reports/pytest/iter5_ajustes.xml"],
+  "action_items": [
+    "Strip and validate nomeEmpresa so it cannot be only spaces",
+    "Validate that primeiraEtapaNomes is not empty when usarIndiceZero is false, or warn in the UI",
+    "Optional UX: faturamento calendar should show the previous and current month, and block ranges over 366 days or show the 422 message",
+    "Optional UX: 24h time input on Configurações; align the Primeira etapa chip list"
+  ],
+  "critical_code_review_comments": [
+    "Settings live in the in-memory `settings` object, which is fine with --workers 1. With several workers, a PUT only updates one worker until the 60s runtime reload in inicializar(). It is worth documenting this.",
+    "test_faturamento.py::test_transition_won_then_back is flaky when run in parallel with test_lead_monitor_api.py (xdist loadscope), because both create won leads and the test checks deltas. It passes with -n 0.",
+    "test_faturamento.py uses os.environ.get('REACT_APP_BACKEND_URL').rstrip() and fails at collection unless REACT_APP_BACKEND_URL is exported in the shell."
+  ],
+  "updated_files": ["/app/backend/tests/test_ajustes_guia.py"],
+  "success_rate": {"backend": "100% (1 flaky test caused by parallel runs)", "frontend": "100%"},
+  "flaky_tests": ["tests/test_faturamento.py::TestValorEGanho::test_transition_won_then_back - failed 1 of 2 runs with xdist, passes with -n 0"],
+  "seed_data_creation": "None. TEST_ leads were created through the webhook and deleted with delete events. Ajustes were restored to the original values (verified via GET /api/ajustes).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: export REACT_APP_BACKEND_URL=$(grep REACT_APP_BACKEND_URL /app/frontend/.env | cut -d= -f2). test_ajustes_guia.py changes global settings and restarts the backend through supervisorctl, so always run it alone with -n 0. Its module teardown restores ORIGINAL. Tested on a Friday at about 10:50 BRT (inside business hours)."
+}

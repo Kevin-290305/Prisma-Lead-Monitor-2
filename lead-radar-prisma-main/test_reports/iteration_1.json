@@ -1,0 +1,38 @@
+{
+  "summary": "Full backend + frontend test of DataCrazy Lead Monitor. Backend: 23/23 new pytest API tests passed (webhook auth via header/Bearer/?secret, array+no-id payload, deleted event, stage detection case/accent-insensitive, creation without stage, past/future createdAt, move -> avanço, lost/won rules, custom primeira-etapa 'Triagem' then restored to empty, DataCrazy 400 messages, scan 401/ignored-outside-hours/forced template+nao_configurado/async 202, varreduras listing, eventos, configuracoes without secrets, guia with real URL). Existing unit tests 15/15 passed. 'padrao' branch (no criticos/novos -> origemTexto 'padrao', erroIA null, OpenAI not called) verified in-process with mocked data because a pre-existing main-agent lead TEST_b2 counted as 'novo' during the test window. Frontend: login (error + success), session persists on reload, KPIs/tables/chart/ultimo-relatorio/whatsapp-preview, run-scan dialog with force switch and result preview, varreduras row -> detalhe, eventos toggle JSON, assistente carregar -> error toast, sync/polling cards, configuracoes (no secrets), guia markdown (table, 6 copy buttons, real URL), logout, mobile menu all working.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "lead_service._aplicar", "issue": "When a lead moves back into the first stage ('voltou para a primeira etapa'), entrouEm is not reset, so it is instantly counted as critical using its original creation time. Confirm whether this is intended; otherwise set entrouEm=agora on re-entry."},
+      {"endpoint": "normalizer._tipo_evento", "issue": "Keyword matching order checks 'new'/'add'/'novo' before 'move'/'stage' - e.g. an event named 'business.moved_to_new_stage' would be classified as 'criacao'. Low impact since creation vs update only matters for unknown leads without stage."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Guia CopyButton (pages/Guia.jsx copiar)", "issue": "navigator.clipboard.writeText not wrapped in try/catch: when clipboard permission is denied it throws an uncaught promise rejection and the user gets no feedback (no toast).", "selector": "[data-testid='guia-copy-btn']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard / Varreduras / Eventos", "issues": ["Timestamps (Próxima varredura, último relatório, histórico) are rendered in the browser's local timezone while the WhatsApp report header uses America/Sao_Paulo - in a non-SP browser they differ (e.g. 04:38 vs 01:38). Consider formatting with timeZone 'America/Sao_Paulo'.", "Duração column shows '0.0 s' for ~5ms scans - consider showing ms."]},
+      {"screen": "Mobile tables", "issues": ["'Parado há' header wraps onto 2 lines at 390px; tables scroll horizontally inside card (acceptable)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_lead_monitor_api.py", "/app/backend/tests/ui_seed.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Wrap Guia copy-to-clipboard in try/catch and show an error/success toast",
+    "Decide/handle entrouEm reset when a lead returns to the first stage",
+    "Optional: format panel timestamps in America/Sao_Paulo for consistency with report"
+  ],
+  "critical_code_review_comments": [
+    "Login rate-limit (_tentativas) is in-memory per process - resets on restart and is not shared across workers.",
+    "registrar_evento does insert + find + find_one + delete_many on every webhook event; fine at current volume but could be replaced by a capped collection.",
+    "_enriquecer catches (DataCrazyErro, Exception) - redundant tuple, swallows all errors (intended tolerance)."
+  ],
+  "updated_files": ["/app/backend/tests/test_lead_monitor_api.py", "/app/backend/tests/ui_seed.py"],
+  "success_rate": {"backend": "100%", "frontend": "97% (only copy-button error handling issue)"},
+  "test_credentials": "Used /app/memory/test_credentials.md (panel login, WEBHOOK_SECRET, API_BEARER_TOKEN) - all valid.",
+  "seed_data_creation": "All test leads (TEST_<run>_* and TEST_UI_*) were created via webhook and deleted via deleted events. primeira-etapa config restored to empty lists. Varredura records created by tests remain in history (no delete endpoint). Pre-existing TEST_b2 (main agent's) was left untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && python -m pytest tests/test_lead_monitor_api.py -n 0. Test suite is self-cleaning. Use tests/ui_seed.py seed|clean for UI data. Business hours check depends on current SP time (test skips inside hours). Pytest must use -n 0 (not -p no:xdist)."
+}

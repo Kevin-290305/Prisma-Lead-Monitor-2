@@ -1,0 +1,121 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    margin: 0;
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
+
+code, pre, .font-mono {
+    font-family: "JetBrains Mono", Menlo, monospace;
+}
+
+@layer base {
+    :root {
+        --background: 228 33% 98%;
+        --foreground: 218 25% 15%;
+        --card: 0 0% 100%;
+        --card-foreground: 218 25% 15%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 218 25% 15%;
+        --primary: 226 100% 62%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 220 16% 95%;
+        --secondary-foreground: 218 25% 15%;
+        --muted: 220 16% 95%;
+        --muted-foreground: 217 10% 42%;
+        --accent: 230 100% 96%;
+        --accent-foreground: 245 70% 45%;
+        --destructive: 4 64% 52%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 220 14% 89%;
+        --input: 220 14% 86%;
+        --ring: 226 100% 62%;
+        --radius: 0.5rem;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+    ::selection {
+        background: hsl(226 100% 62% / 0.2);
+    }
+}
+
+@layer components {
+    .pl-gradient {
+        background-image: linear-gradient(90deg, #0a9dff, #3d6bff 50%, #7b2ff7);
+        @apply text-white shadow-[0_8px_24px_-8px_rgba(61,107,255,0.65)] transition-transform hover:-translate-y-0.5 hover:opacity-95;
+    }
+    .pl-sidebar {
+        background: radial-gradient(420px circle at 0% 0%, rgba(10,140,255,0.16), transparent 60%), radial-gradient(380px circle at 100% 100%, rgba(123,47,247,0.16), transparent 60%), #080d1f;
+    }
+    .lm-card {
+        @apply rounded-lg border bg-card;
+    }
+    .lm-label {
+        @apply text-xs font-medium uppercase tracking-wide text-muted-foreground;
+    }
+    .lm-fade {
+        animation: lm-fade 0.35s ease-out both;
+    }
+    .lm-md h1 { @apply text-2xl font-semibold mt-2 mb-4; }
+    .lm-md h2 { @apply text-lg font-semibold mt-10 mb-3 pb-2 border-b; }
+    .lm-md h3 { @apply text-base font-semibold mt-6 mb-2; }
+    .lm-md p { @apply my-3 leading-relaxed text-[15px]; }
+    .lm-md ol { @apply list-decimal pl-6 my-3 space-y-1.5 text-[15px]; }
+    .lm-md ul { @apply list-disc pl-6 my-3 space-y-1.5 text-[15px]; }
+    .lm-md blockquote { @apply border-l-4 border-amber-400 bg-amber-50 px-4 py-2 my-4 rounded-r text-[14px]; }
+    .lm-md table { @apply w-full text-sm my-4 border; }
+    .lm-md th { @apply bg-secondary text-left p-2 border; }
+    .lm-md td { @apply p-2 border align-top; }
+    .lm-md :not(pre) > code { @apply bg-secondary px-1.5 py-0.5 rounded text-[13px] break-all; }
+    .lm-md a { @apply text-primary underline; }
+    .lm-md hr { @apply my-8; }
+}
+
+.pl-grid {
+    background-image: linear-gradient(rgba(120,140,220,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(120,140,220,0.07) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 40% 40%, black 30%, transparent 75%);
+}
+.pl-blob { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0.55; }
+.pl-blob-a { width: 520px; height: 520px; left: -120px; top: -140px; background: #0a8cff; animation: pl-drift 16s ease-in-out infinite; }
+.pl-blob-b { width: 460px; height: 460px; right: -100px; bottom: -160px; background: #7b2ff7; animation: pl-drift 19s ease-in-out infinite reverse; }
+.pl-blob-c { width: 320px; height: 320px; left: 45%; top: 35%; background: #3d5bff; opacity: 0.3; animation: pl-drift 23s ease-in-out infinite; }
+.pl-spot { background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), rgba(90,130,255,0.13), transparent 60%); }
+.pl-noise { opacity: 0.06; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.pl-glow { background: radial-gradient(circle, rgba(70,110,255,0.55), transparent 65%); filter: blur(24px); animation: pl-pulse 4s ease-in-out infinite; }
+.pl-float { animation: pl-float 6s ease-in-out infinite; }
+.pl-fade-up { animation: pl-fade-up 0.7s cubic-bezier(.2,.7,.2,1) both; }
+.pl-card-in { animation: pl-card-in 0.8s cubic-bezier(.2,.7,.2,1) 0.1s both; }
+.pl-rotate { animation: pl-rotate 0.6s cubic-bezier(.2,.7,.2,1) both; }
+.pl-chip { transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease; }
+.pl-chip:hover { transform: translateY(-3px); border-color: rgba(110,150,255,0.45); background-color: rgba(255,255,255,0.07); }
+.pl-btn::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%); background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%); transition: transform 0.7s ease; }
+.pl-btn:hover::after { transform: translateX(120%); }
+.pl-shake { animation: pl-shake 0.45s ease both; }
+.pl-success { animation: pl-success 0.65s ease forwards; }
+
+@keyframes pl-drift { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(60px,40px) scale(1.08); } 66% { transform: translate(-40px,30px) scale(0.95); } }
+@keyframes pl-pulse { 0%,100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes pl-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes pl-fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes pl-card-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes pl-rotate { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pl-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes pl-success { to { opacity: 0; transform: scale(0.96) translateY(-8px); filter: blur(3px); } }
+
+@keyframes lm-fade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}

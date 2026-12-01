@@ -1,0 +1,27 @@
+{
+  "summary": "Checked the secret rotation, the git history cleanup, the cron endpoints and whether the project is ready for Vercel. Git: 9 commits, only refs/heads/main, 0 reflog entries, no refs/original, no stash, no unreachable objects. The scan covered 184 blobs and commits, reachable and unreachable. Every current secret value from backend/.env and memory/test_credentials.md (WEBHOOK_SECRET, API_BEARER_TOKEN, JWT_SECRET, CRON_SECRET, PAINEL_USUARIO, PAINEL_SENHA) appears 0 times. The old hardcoded values in earlier commits now read '***REMOVED***'. No commit ever tracked a .env, a credentials file or a zip. Only backend/.env.example and frontend/.env.example are tracked. Rotation: login with the new credentials works (200, then /auth/me 200). A wrong password and an unknown user both get 401. Webhook: the new secret is accepted (header and ?secret=). A wrong or missing secret gets 401. Cron: both endpoints return 401 with no bearer, an empty bearer, a wrong bearer or the Basic scheme. Both accept CRON_SECRET and API_BEARER_TOKEN. Polling returns {status:'desligado'}. Varredura returned status 'concluida' with gatilho 'cron' (the run was inside business hours). Regression suite test_lead_monitor_api.py + test_unit.py: 37 passed, 1 skipped (skipped by design inside business hours). New test_rotation_cron.py: 16/16 passed. Vercel: both vercel.json files are valid JSON. frontend/vercel.json uses the CRA framework, CI=false yarn build, output folder build, and an SPA rewrite. requirements.txt (14 pinned PyPI packages) installs cleanly in a fresh Python 3.11 venv and covers every third-party import. With VERCEL=1, server.py imports, exposes app (FastAPI), cron_enabled is False, the APScheduler scheduler stays not running after startup, and /api/health returns 200. server.py is a filename Vercel FastAPI auto-detects. CI=false yarn build succeeds (12s); the build folder was deleted afterwards. Frontend smoke: the login page loads, a wrong password shows 'Usuário ou senha inválidos', the new password logs in, the dashboard renders (business-hours badge, Polling: desligado, latest cron report), and the session survives a reload.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "git history (commits 3439f74, f988fe2)", "issue": "The old PAINEL_USUARIO, a personal Gmail address, is still in backend/tests/test_lead_monitor_api.py in old commits. It is personal data, not a secret: the login now rejects it and it is not the current user. To remove it, add it to the git-filter-repo replace list."},
+      {"endpoint": "GET /api/cron/*", "issue": "_exigir_cron does header[7:] without checking that the header starts with 'Bearer '. Any 7-character scheme prefix would be accepted. It is still safe because the token must match exactly, but checking the prefix (as the other auth helpers do) is cleaner."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_rotation_cron.py", "/app/backend/tests/secret_history_full_scan.py", "/app/backend/tests/test_lead_monitor_api.py", "/app/backend/tests/test_unit.py", "/app/test_reports/pytest/pytest_results_iter3.xml"],
+  "action_items": [
+    "Optional: remove the old personal email from git history (filter-repo replace-text) if the user wants no personal data in the public repo.",
+    "Optional: check the 'Bearer ' prefix in _exigir_cron."
+  ],
+  "critical_code_review_comments": [
+    "frontend devDependencies @emergentbase/overlay and @emergentbase/visual-edits are tarball URLs on assets.emergent.sh. Both URLs return 200 publicly, so the Vercel yarn install --frozen-lockfile works, but it depends on that host. They are only loaded by the dev server.",
+    "The eventos collection is a rolling log of the last 50 events kept by the app. It holds TEST_ webhook event entries from the test suites. These are log rows, not leads; the app rotates them out on its own.",
+    "On Vercel the dashboard 'Próxima varredura' value comes from the internal scheduler, which is off there. Check that it does not mislead users when an external cron is used."
+  ],
+  "updated_files": ["/app/backend/tests/test_rotation_cron.py (new)", "/app/backend/tests/secret_history_full_scan.py (new)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. One TEST_rot lead was created via webhook and removed via a business.deleted event. The leads collection has 0 TEST_ documents.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "secret_history_full_scan.py exits 1 by design because non-secret config values (OPENAI_MODEL, TIMEZONE and similar) match. Read the per-key counts: every secret key and every CREDS_ entry must be 0. Git history and .env files were not modified. The varredura status depends on business hours (America/Sao_Paulo)."
+}

@@ -1,0 +1,26 @@
+{
+  "summary": "Tested the 'Insights com IA' login chip and the Faturamento (revenue) feature end to end. Backend: the new test_faturamento.py has 17 tests, all passing. Together with the regression suites (test_unit.py, test_lead_monitor_api.py) the result is 51 passed, 1 skipped by design. /api/faturamento returns 401 without a JWT and 422 for dias=0, 91 or 'abc'. The serie has exactly N days and ends today in America/Sao_Paulo. The serie sum equals totalFaturado, and ticketMedio equals total divided by negociosGanhos. The webhook stores valor from total, business.total, value, valor and amount. BR strings parse correctly ('1.500,00' gives 1500, 'R$ 2.000,50' gives 2000.5, '250,00' gives 250). A lead that becomes won sets ganhoEm and is counted once, even when the won event repeats. Going from won back to in_process or lost removes it from the revenue. A lead created already won is counted. Leads in progress with a valor count toward emNegociacao. Frontend at 1920px: the login page shows all 5 chips, including 'Insights com IA' (yellow Sparkles icon), laid out well. The dashboard shows faturamento-card with total, ganhos, ticket, aberto and an area chart with tooltip. Each period button (7, 30, 90) fires exactly one request with the right dias and gets the active gradient. There were 0 /api/faturamento requests during 10s idle, so no request loop. The 2 requests on mount are most likely React StrictMode in dev. KPIs, critical, new and advance tables, and the último relatório card all still render. No console or page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "normalizer._valor", "issue": "A BR thousands value without decimals, '1.500', parses as 1.5. US format '1,500.00' also gives 1.5. A bool True becomes 1.0. Suggestion: when there is no comma and the text matches ^\\d{1,3}(\\.\\d{3})+$, treat the dots as thousands separators, and reject bool."},
+      {"endpoint": "/api/faturamento", "issue": "Leads already won before this feature have no ganhoEm, so they never appear in revenue. Consider a one-time backfill using ultimaMovimentacaoEm (with user approval)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard Faturamento", "issues": ["The Y-axis formatter brlCurto shows raw numbers for values under 1000 (for example 'R$ 650.5' with a dot, not pt-BR formatting). Minor."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_faturamento.py", "/app/test_reports/pytest/pytest_faturamento.xml"],
+  "action_items": ["Optional: make _valor handle '1.500' (BR thousands without decimals) and bool input", "Optional: backfill ganhoEm for won leads that predate the feature", "Optional: pt-BR format small values on the Y-axis"],
+  "critical_code_review_comments": ["useLoad now uses fnRef and a key dependency, which fixes the risk of a refetch loop; this was verified with network counts", "faturamento's $match lower bound (agora - dias) fully covers the first local day of the serie, which is correct", "The emNegociacao match uses $nin won/lost, so leads with a null status are counted as open, which is intended"],
+  "updated_files": ["/app/backend/tests/test_faturamento.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "My tests created and then deleted TEST_fat_* leads. As E1 asked, TEST_f1 and TEST_f2 were deleted through the webhook 'deleted' event. totalLeads is now 0.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "test_faturamento.py uses deltas on /api/faturamento, so it needs no direct DB access. ganhoEm cannot be backdated through the webhook, so the 7, 30 and 90 day periods show the same values with test data. The DB has 0 leads after this run."
+}

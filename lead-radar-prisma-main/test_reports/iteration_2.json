@@ -1,0 +1,24 @@
+{
+  "summary": "Verified secret-hardcoding removal. Static scan (values loaded in-memory from backend/.env, never printed) found 0 occurrences of WEBHOOK_SECRET, API_BEARER_TOKEN, JWT_SECRET, PAINEL_SENHA, PAINEL_USUARIO across code/config/docs files (excluding .env files, memory/test_credentials.md, node_modules, .git, test_reports). test_lead_monitor_api.py and ui_seed.py read the vars via os.getenv with generic defaults after load_dotenv (no override). .env.example holds placeholders only. git check-ignore: backend/.env, frontend/.env, memory/test_credentials.md are ignored; backend/.env.example is not ignored. Git diff shows only constant lines changed (test logic unchanged). pytest test_lead_monitor_api.py + test_unit.py: 37 passed, 1 skipped (time-based 'inside business hours' skip, not auth). Login works with the new PAINEL_USUARIO. No TEST_ records left in DB.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "git history", "issue": "The old real values of WEBHOOK_SECRET (4 hits), API_BEARER_TOKEN (2) and PAINEL_SENHA (3) are still in git history from earlier commits of the test files. Removing them from the current code does not protect them if the repo is shared or pushed. JWT_SECRET and the current PAINEL_USUARIO do not appear in history."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/secret_scan.py", "/app/backend/tests/secret_history_scan.py", "/app/backend/tests/test_lead_monitor_api.py", "/app/test_reports/pytest/pytest_results_iter2.xml"],
+  "action_items": [
+    "Recommend the user rotate WEBHOOK_SECRET, API_BEARER_TOKEN and PAINEL_SENHA, since the old values are still in git history. Otherwise they must rewrite the history (git filter-repo / BFG) before pushing anywhere public."
+  ],
+  "critical_code_review_comments": [
+    "test_lead_monitor_api.py and ui_seed.py still hardcode the '/app/frontend/.env' path as a fallback for REACT_APP_BACKEND_URL. This is not a secret, just a portability nit.",
+    ".env.example MONGO_URL=mongodb://localhost:27017 is a harmless local placeholder."
+  ],
+  "updated_files": ["/app/backend/tests/secret_scan.py (new)", "/app/backend/tests/secret_history_scan.py (new)"],
+  "success_rate": {"backend": "100%", "frontend": "N/A (skipped as requested)"},
+  "seed_data_creation": "None; the suite created TEST_ leads and deleted them via webhook delete events. Verified 0 TEST_ docs remain.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run `python backend/tests/secret_scan.py` (exit 1 on any hit, prints var names only) as a regression check for hardcoded secrets. One test skips during business hours by design."
+}

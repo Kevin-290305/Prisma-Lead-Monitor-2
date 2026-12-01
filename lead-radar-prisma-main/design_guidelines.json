@@ -1,0 +1,137 @@
+{
+  "build_now": "Choose the smallest useful set of features from the user's scope that delivers the fastest aha moment through a complete core workflow, honoring explicit user priorities.",
+  "app_meta": {
+    "name": "DataCrazy Lead Monitor",
+    "description": "Monitoramento em tempo real de leads do CRM DataCrazy e relatórios executivos periódicos via WhatsApp com IA",
+    "locale": "pt-BR",
+    "layout_type": "sidebar_workspace"
+  },
+  "typography": {
+    "font_family_interface": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    "font_family_code": "JetBrains Mono, Menlo, monospace",
+    "reasoning": "IBM Plex Sans brings a technical, sober, humanized institutional feel tailored for vertical ops/CRM monitoring, with built-in tabular figures for phone numbers, timestamps, and durations. JetBrains Mono is restricted exclusively to raw JSON payloads, code blocks, and machine IDs.",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+    "scale": {
+      "xs": "12px",
+      "sm": "13px",
+      "base": "14px",
+      "md": "16px",
+      "lg": "18px",
+      "xl": "22px",
+      "xxl": "28px"
+    },
+    "rules": {
+      "body_weight": 400,
+      "primary_row_weight": 500,
+      "heading_weight": 600,
+      "tabular_nums": true,
+      "letter_spacing_body": "0em",
+      "letter_spacing_heading": "-0.01em"
+    }
+  },
+  "color_palette_oklch": {
+    "system": "Light workspace with deep technical sidebar",
+    "surface_background": "oklch(0.985 0.003 250)",
+    "surface_card": "oklch(1.0 0.0 0)",
+    "surface_card_muted": "oklch(0.965 0.005 250)",
+    "border_subtle": "oklch(0.90 0.005 250)",
+    "text_primary": "oklch(0.22 0.015 250)",
+    "text_secondary": "oklch(0.48 0.015 250)",
+    "text_muted": "oklch(0.62 0.015 250)",
+    "sidebar_background": "oklch(0.19 0.015 260)",
+    "sidebar_surface_active": "oklch(0.26 0.02 260)",
+    "sidebar_text": "oklch(0.92 0.005 260)",
+    "sidebar_muted": "oklch(0.65 0.01 260)",
+    "brand_teal": "oklch(0.52 0.08 175)",
+    "brand_teal_hover": "oklch(0.46 0.07 175)",
+    "whatsapp_green": "oklch(0.58 0.13 142)",
+    "whatsapp_green_dark": "oklch(0.35 0.07 142)",
+    "whatsapp_bubble_bg": "oklch(0.94 0.04 142)",
+    "status_critical": "oklch(0.58 0.17 25)",
+    "status_critical_bg": "oklch(0.96 0.03 25)",
+    "status_critical_text": "oklch(0.42 0.13 25)",
+    "status_warning": "oklch(0.75 0.11 75)",
+    "status_warning_bg": "oklch(0.96 0.03 75)",
+    "status_warning_text": "oklch(0.44 0.06 75)",
+    "status_info": "oklch(0.55 0.11 240)",
+    "status_info_bg": "oklch(0.96 0.02 240)"
+  },
+  "layout_and_navigation": {
+    "type": "Sidebar com Área de Trabalho Focada",
+    "structure": "Sidebar fixa à esquerda (240px desktop, colapsável para ícones em 72px ou gaveta oculta em mobile < 768px). Topbar com indicador pulsante do Polling (Ativo / 30m), última sincronização, botão 'Executar varredura agora' e perfil do usuário.",
+    "tradeoff_vs_horizontal": "O layout com sidebar foi escolhido devido ao número de destinos técnicos e operacionais (Dashboard, Varreduras, Configurações, Assistente, Sync Inicial, Eventos JSON e Guia) que requerem rótulos descritivos sem truncamento, mantendo o viewport vertical 100% dedicado aos fluxos densos de tabelas e logs.",
+    "mobile_adaptation": "Em telas < 768px, a sidebar colapsa em gaveta (off-canvas menu) via botão hamburguer. As métricas do Dashboard se reorganizam em grid 1x3, e a tabela de leads críticos adota rolagem horizontal suave com colunas fixas."
+  },
+  "views": {
+    "dashboard": {
+      "priority": 1,
+      "title": "Visão Operacional em Tempo Real",
+      "elements": [
+        "KPI Cards: Críticos Parados (vermelho), Novos Leads 30m (verde), Avanços de Etapa (azul)",
+        "Ação Rápida: Botão 'Executar varredura agora' com switch 'Ignorar horário comercial' e preview estilo balão do WhatsApp",
+        "Banner de Polling: Indicador vivo com contagem regressiva para a próxima varredura de 30min",
+        "Gráfico Recharts: Distribuição de Leads Críticos por Vendedor",
+        "Tabela de Leads Críticos: Nome, Telefone formatado com link wa.me, Tempo Parado (ex: 3h 40m com badge vermelho), Etapa do Pipeline, Vendedor"
+      ]
+    },
+    "history": {
+      "priority": 2,
+      "title": "Histórico de Varreduras",
+      "elements": [
+        "Filtros por gatilho (Todos / Cron 30m / Manual) e Status (Sucesso / Falha)",
+        "Tabela de execuções: Data/Hora, Gatilho, Origem do Texto (IA / Template / Padrão), Totais (Críticos, Novos, Avanços), Duração, Status de Envio",
+        "Modal/Drawer de inspeção com visualização do texto exato gerado para o WhatsApp"
+      ]
+    },
+    "trigger_modal": {
+      "priority": 1,
+      "title": "Executar Varredura Imediata",
+      "elements": [
+        "Switch 'Ignorar horário comercial' (permite rodar fora das 08h-18h)",
+        "Preview interativo do relatório gerado (estilo balão de WhatsApp com metadados, formatação em negrito * e emojis)",
+        "Botão de confirmação de envio imediato com feedback sonoro/visual sonner"
+      ]
+    },
+    "configuration": {
+      "priority": 3,
+      "title": "Configurações do Sistema",
+      "elements": [
+        "Modo Somente Leitura das chaves e parâmetros do sistema (.env mascarado)",
+        "Assistente de Configuração (Wizard): Mapeamento de Pipelines e Etapas do DataCrazy, seleção da 1ª etapa de inbound, lista de atendentes e SLAs de inatividade",
+        "Configuração de destino WhatsApp (número do gestor e instância de disparo)"
+      ]
+    },
+    "initial_sync": {
+      "priority": 4,
+      "title": "Sincronização Inicial",
+      "elements": [
+        "Seleção de janela retroativa (7 dias, 15 dias, 30 dias)",
+        "Barra de progresso de sincronização com DataCrazy CRM e log de execução"
+      ]
+    },
+    "raw_events": {
+      "priority": 3,
+      "title": "Eventos Recebidos (Webhook Auditor)",
+      "elements": [
+        "Lista dos últimos 50 payloads JSON brutos recebidos",
+        "Inspector com busca rápida por ID de Lead e syntax highlighting em JetBrains Mono",
+        "Status de processamento (Recebido, Normalizado, Ignorado)"
+      ]
+    },
+    "deployment_guide": {
+      "priority": 4,
+      "title": "Guia de Implantação",
+      "elements": [
+        "Instruções passo a passo em Markdown formatado",
+        "Blocos de código copiáveis em 1 clique (cURL de Webhook, comandos crontab, chaves de API)",
+        "Checklist de validação antes de ir para produção"
+      ]
+    }
+  },
+  "states_and_feedback": {
+    "loading": "Skeletons neutros nos cards e tabelas evitando layout shift",
+    "empty": "Mensagens contextualizadas com ilustrações vetoriais sutis e ação de sync recomendada",
+    "error": "Banners não obstrusivos com botão de retentativa e preservação de campos preenchidos",
+    "polling_indicator": "Ponto verde pulsante (CSS animate-ping) para polling ativo; âmbar quando pausado fora do horário"
+  }
+}

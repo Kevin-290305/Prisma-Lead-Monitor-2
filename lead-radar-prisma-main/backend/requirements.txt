@@ -1,0 +1,14 @@
+APScheduler==3.10.4
+dnspython==2.9.2
+fastapi==0.110.1
+httpx==0.28.1
+motor==3.7.1
+pydantic==2.14.3
+pydantic_core==2.50.4
+PyJWT==2.15.1
+pymongo==4.18.2
+python-dotenv==1.2.4
+starlette==0.37.2
+tzdata==2026.6
+tzlocal==5.4.5
+uvicorn==0.25.0
