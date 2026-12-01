@@ -1,4 +1,3 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "excludeFiles": "{tests/**,.env,**/__pycache__/**}"
+  "$schema": "https://openapi.vercel.sh/vercel.json"
 }
